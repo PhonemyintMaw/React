@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Chatbot</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .input-box {
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .login-btn,
+        .signup-btn {
+            background-color: rgb(0, 123, 255);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 15px;
+            cursor: pointer;
+        }
+
+        .login-btn {
+            margin-right: 5px;
+        }
+
+        .show-btn {
+            margin-left: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="js-container">
+    </div>
+
+    <script src="https://unpkg.com/supersimpledev@8.6.4/external-library.js"></script>
+    <script src="https://unpkg.com/supersimpledev/react.js"></script>
+    <script src="https://unpkg.com/supersimpledev/react-dom.js"></script>
+    <script src="https://unpkg.com/supersimpledev/dayjs.js"></script>
+    <script src="https://unpkg.com/supersimpledev/chatbot.js"></script>
+    <script src="https://unpkg.com/supersimpledev/babel.js"></script>
+    <script type="text/babel">
+
+        function LoginFrom(){
+
+            const [showPassword, setShowPassword] = React.useState(true);
+
+            function showBtn(){
+                if(showPassword){
+                    setShowPassword(false);
+                }
+                else{
+                    setShowPassword(true);
+                }
+            }
+            
+            return(
+                <>
+        
+                    <div>
+                        <input type="text" className="input-box" placeholder="Email" />
+                    </div>
+                    <div>
+                        <input type={showPassword ? "password" : "text" } className="input-box"
+                            placeholder="Password" />
+                        <button className = "show-btn" onClick = {showBtn}>Show</button>
+                    </div>
+                    
+                    <button className = "login-btn">Login</button>
+                    <button className="signup-btn">Sign Up</button>
+                    
+                </>
+            );
+        }
+
+        function App(){
+
+            return(
+                <>
+                <h1>Hello, Welcome to my Website</h1>
+                    <LoginFrom />
+                </>
+            );
+
+            }
+
+        const container = document.querySelector('.js-container');
+        ReactDOM.createRoot(container).render(<App />);
+
+    </script>
+</body>
+
+</html>

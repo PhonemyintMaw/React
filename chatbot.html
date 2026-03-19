@@ -3,6 +3,87 @@
 
 <head>
     <title>Chatbot</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin-top: 0;
+            margin-bottom: 0;
+        }
+
+        .send-btn {
+            background-color: rgb(25, 135, 84);
+            color: white;
+            padding: 12px 20px;
+            margin-left: 10px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .chat-input {
+
+            padding: 12px 15px;
+            border-radius: 10px;
+            border-width: 1px;
+            font-size: 15px;
+            flex-grow: 1;
+        }
+
+        .chat-input-container {
+            display: flex;
+            margin-bottom: 60px;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 100vh;
+        }
+
+        .chat-message-user {
+            display: flex;
+            justify-content: end;
+            align-items: start;
+        }
+
+        .chat-message-robot {
+            display: flex;
+            justify-content: start;
+            align-items: start;
+        }
+
+        .chat-message-text {
+            background-color: rgb(238, 238, 238);
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin: 0px 10px 20px;
+            max-width: 300px;
+        }
+
+        .chat-message-profile {
+            width: 50px;
+        }
+
+        .chat-messages-container {
+            margin-top: 20px;
+            flex-grow: 1;
+            overflow: scroll;
+            scrollbar-width: none;
+        }
+
+        .intro-msg {
+            text-align: center;
+        }
+
+        .loading-spinner {
+            height: 40px;
+            margin: -15px;
+        }
+    </style>
 </head>
 
 <body>
@@ -16,17 +97,91 @@
     <script src="https://unpkg.com/supersimpledev/react.js"></script>
     <script src="https://unpkg.com/supersimpledev/react-dom.js"></script>
     <script src="https://unpkg.com/supersimpledev/dayjs.js"></script>
+    <script src="https://unpkg.com/supersimpledev/chatbot.js"></script>
     <script src="https://unpkg.com/supersimpledev/babel.js"></script>
     <script type="text/babel">
 
-        function ChatInput(){
+        function ChatInput({chatMessages, setChatMessages}){
+
+            const [inputText, setInputText] = React.useState('');
+            const [isLoading, setLoading] = React.useState(false);
+
+            function saveInputText(event){
+                setInputText(event.target.value);
+            }
+
+            function keyAction(event){
+                return(<>
+                    {event.key === 'Enter' && 
+                        sendMessage()
+                    };
+                    {event.key === 'Escape' &&
+                        setInputText('')
+                    };
+                </>);
+            }
+
+
+            async function sendMessage () {
+
+                if(isLoading || inputText === ''){
+                    return;
+                }
+                setLoading(true);
+                setInputText('');
+
+                const newChatMessages = [
+                ...chatMessages,
+                {
+                message: inputText,
+                sender: 'user',
+                id: crypto.randomUUID()
+                }
+                ];
+
+                setChatMessages([
+                    ...newChatMessages,
+                {
+                   
+                   message: <img src='loading-spinner.gif' className="loading-spinner" />,
+                   sender: 'robot',
+                   id: crypto.randomUUID()
+                   
+                }]);
+                
+
+                const response = await Chatbot.getResponseAsync(inputText);
+                setChatMessages([
+                ...newChatMessages,
+                {
+                message: response,
+                sender: 'robot',
+                id: crypto.randomUUID()
+                }
+                ]);
+
+                setLoading(false);
+            }
             return(
                 <>
+
+                <div className="chat-input-container">
                     <input 
-                        placeholder="Send a message to Chatbot" 
-                        size="30" 
-                    />
-                    <button>Send</button>
+                    placeholder="Send a message to Chatbot" 
+                    size="30" 
+                    onChange={saveInputText}
+                        
+                    onKeyDown={keyAction} 
+                    value={inputText} 
+                    className="chat-input" />
+
+                    <button 
+                    onClick={sendMessage} 
+                    className="send-btn">
+                    Send
+                    </button>
+                </div>
+                    
                 </>
             );
         }
@@ -47,32 +202,89 @@
             // }
 
             return (
-                <div>
+                <div className = 
+                { sender === 'user' 
+                ? 'chat-message-user' 
+                : 'chat-message-robot'}>
 
                     {sender === 'robot' && (
-                        <img src="robot.png" alt="Robot Avatar" width="50" />
+                        <img 
+                        src="robot.png" 
+                        alt="Robot Avatar" 
+                        className="chat-message-profile" />
                     )}
-                    {message}
+
+                    <div className = "chat-message-text">
+                        {message}
+                    </div>
+                    
+
                     {sender === 'user' && (
-                        <img src="user.png" alt="User Avatar" width="50" />
+                        <img 
+                        src="user.png" 
+                        alt="User Avatar" 
+                        className="chat-message-profile" />
                     )}
                     
                 </div>
                 );
             };
 
+        function ChatMessages({chatMessages}){
+            const chatMessagesRef = React.useRef(null);
+            React.useEffect(()=>{
+                const containerElem = chatMessagesRef.current;
+                if(containerElem){
+                    containerElem.scrollTop = containerElem.scrollHeight
+                }
+            }, [chatMessages]);
+
+            return(
+                <>
+                <div className="chat-messages-container" ref={chatMessagesRef}>
+                        {chatMessages.map((chatMessage)=>{
+                        return(
+                        <ChatMessage message={chatMessage.message} sender={chatMessage.sender} key={chatMessage.id} />
+                        );
+                        })}
+                    
+                </div>
+                    
+                </>
+            );
+        }
+
         function App(){
+
+            //const chatMessageComponents = 
+
+            const [chatMessages, setChatMessages] = React.useState([]);
+            //const array = React.useState
+            //const [chatMessages, setChatMessages] = array;
+            //Shortcut for two lines below
+            // const chatMessages = array[0];
+            // const setChatMessages = array[1];
+
+            function IntroMessage(){
+                if(chatMessages.length === 0){
+                    return(
+                        <p className = "intro-msg">Welcome to the Chatbot project! Send a message using the textbox below.</p>
+                    );
+                };
+            };
+
             return(<>
-                <ChatInput />
 
-                    <ChatMessage message="Hello Chatbot!!!" sender="user" />
+                <div className="app-container">
+                    <IntroMessage />
+                    <ChatMessages chatMessages={chatMessages} />
+                    <ChatInput chatMessages={chatMessages} 
+                    setChatMessages={setChatMessages} />
 
-                    <ChatMessage message="Hello! How can I help you today?" sender="robot" />
-
-                    <ChatMessage message="Can you get me todays date?" sender="user" />
-
-                    <ChatMessage message="Sure! Today's date is March 4, 2026" sender="robot" />
+                </div>
+        
                 </>);
+
             }
 
             
